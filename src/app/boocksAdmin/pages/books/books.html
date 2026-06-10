@@ -1,0 +1,103 @@
+<div class="container mx-auto p-6 max-w-7xl min-h-screen bg-base-100 text-base-content">
+
+  <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 border-b border-base-300 pb-5">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-tight bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
+        Catálogo de Libros
+      </h1>
+      <p class="text-sm text-base-content/60 mt-1">Gestiona tu biblioteca personal, autores y categorías dinámicas.</p>
+    </div>
+    <button class="btn btn-primary gap-2 shadow-lg shadow-primary/20" (click)="openModal()">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+      Agregar Libro
+    </button>
+  </header>
+
+  @if (booksResource.isLoading()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (i of [1,2,3]; track i) {
+        <div class="card bg-base-200 shadow-xl p-5 gap-4 animate-pulse">
+          <div class="skeleton h-6 w-24 rounded-full"></div>
+          <div class="skeleton h-8 w-3/4"></div>
+          <div class="skeleton h-4 w-1/2"></div>
+          <div class="flex gap-2 mt-4">
+            <div class="skeleton h-6 w-16"></div>
+            <div class="skeleton h-6 w-16"></div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (booksResource.error()) {
+    <div class="alert alert-error shadow-lg mb-8 border-none bg-error/20 text-error-content">
+      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <div>
+        <h3 class="font-bold">Error de Conexión</h3>
+        <div class="text-xs opacity-80">No se pudo conectar con la API de Spring Boot. Verifica que el contenedor Docker de Postgres esté arriba.</div>
+      </div>
+    </div>
+  }
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    @for (libro of booksResource.value(); track libro.id) {
+      <div class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all duration-300 border border-base-300 group overflow-hidden">
+        <div class="card-body p-6 flex flex-col justify-between h-full min-h-88">
+
+          <div>
+            <div class="flex justify-between items-start mb-3 gap-3">
+              <span class="badge badge-secondary badge-outline font-medium text-xs tracking-wide px-3 py-2">
+                {{ libro.category?.name || 'Sin Categoría' }}
+              </span>
+              <span class="text-xs text-base-content/40 font-mono">ID: #{{ libro.id }}</span>
+            </div>
+
+            <h2 class="card-title text-xl font-bold group-hover:text-primary transition-colors duration-200">
+              {{ libro.title }}
+            </h2>
+
+            <p class="text-sm text-base-content/70 mt-2 flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+              {{ libro.pages }} páginas
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-base-300/60">
+            <span class="text-xs font-semibold uppercase tracking-wider text-base-content/50 block mb-2">Autores</span>
+            <div class="flex flex-wrap gap-1.5">
+              @for (autor of libro.authors; track autor.name) {
+                <span class="badge badge-ghost bg-base-300/50 text-base-content/80 text-xs px-2.5 py-1.5 font-medium rounded-md">
+                  {{ autor.name }}
+                </span>
+              } @empty {
+                <span class="text-xs italic text-base-content/40">Anónimo</span>
+              }
+            </div>
+          </div>
+
+          <div class="card-actions justify-end mt-4 pt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            <button (click)="openEditModal(libro)" class="btn btn-sm btn-ghost btn-square text-info" aria-label="Editar libro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    } @empty {
+      @if (!booksResource.isLoading() && !booksResource.error()) {
+        <div class="col-span-full card bg-base-200 border border-dashed border-base-400 p-12 text-center my-8">
+          <div class="text-5xl mb-4">📚</div>
+          <h3 class="text-lg font-bold">No hay libros en tu catálogo</h3>
+          <p class="text-sm text-base-content/60 mt-1 max-w-sm mx-auto">Comienza agregando tu primer libro especificando su categoría dinámica y sus autores desde el panel.</p>
+          <div class="mt-5">
+            <button class="btn btn-primary btn-sm">Dar de alta primer libro</button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+</div>
+
+<app-books-form [bookToEdit]="selectedBook()" (onSuccess)="refreshBooks()"></app-books-form>
+

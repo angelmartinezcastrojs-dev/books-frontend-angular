@@ -1,0 +1,56 @@
+<dialog id="add_book_modal" class="modal">
+  <div class="modal-box max-w-2xl rounded-3xl p-8">
+    <h3 class="font-bold text-2xl mb-6 text-primary">
+      {{ bookToEdit() ? 'Editar Detalle del Libro' : 'Registrar Nuevo Libro' }}
+    </h3>
+
+    <form [formGroup]="bookForm" (ngSubmit)="saveBook()" class="space-y-6">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form-control">
+          <label class="label"><span class="label-text">Título del Libro</span></label>
+          <input formControlName="title" type="text" placeholder="Ej. El Resplandor" class="input input-bordered w-full" />
+        </div>
+        <div class="form-control">
+          <label class="label"><span class="label-text">Número de Páginas</span></label>
+          <input formControlName="pages" type="number" class="input input-bordered w-full" />
+        </div>
+      </div>
+
+      <div class="form-control" formGroupName="category">
+        <label class="label"><span class="label-text">Categoría</span></label>
+        <select formControlName="id" class="select select-bordered w-full">
+          <option [value]="null" disabled selected>Selecciona una categoría</option>
+          @for (cat of categoriasResource.value(); track cat.id) {
+            <option [value]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="divider">Autores</div>
+      <div formArrayName="authors" class="space-y-3">
+        @for (authorGroup of authors.controls; track $index; let i = $index) {
+          <div [formGroupName]="i" class="flex flex-col gap-3 md:flex-row md:items-end">
+            <div class="form-control flex-1">
+              <input formControlName="name" placeholder="Nombre del autor" class="input input-bordered input-sm w-full" />
+            </div>
+            @if (authors.length > 1) {
+              <button type="button" (click)="removeAuthor(i)" class="btn btn-error btn-sm btn-square">✕</button>
+            }
+          </div>
+        }
+        <button type="button" (click)="addAuthor()" class="btn btn-outline btn-info btn-sm">+ Añadir otro autor</button>
+      </div>
+
+      <div class="modal-action flex flex-col gap-3 sm:flex-row justify-between mt-8">
+        <form method="dialog">
+          <button class="btn btn-ghost w-full sm:w-auto">Cancelar</button>
+        </form>
+        <button type="submit" [disabled]="bookForm.invalid" class="btn btn-primary px-8 w-full sm:w-auto">Guardar Libro</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button class="btn btn-ghost">Cerrar</button>
+  </form>
+</dialog>
